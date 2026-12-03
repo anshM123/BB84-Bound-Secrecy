@@ -1,0 +1,284 @@
+\documentclass[aps,pra,onecolumn,superscriptaddress,nofootinbib]{revtex4-2}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{lemma}{Lemma}
+\renewcommand{\thelemma}{S\arabic{lemma}}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle #1|}
+\newcommand{\braket}[2]{\langle #1|#2\rangle}
+\newcommand{\E}{\mathbb E}
+
+\begin{document}
+\title{Supplemental Material: Resolution of the BB84 bound-secrecy problem}
+\author{Ansh Mishra}
+\author{Aryan Senthilkumar}
+\maketitle
+
+\section{Proof of Lemma 1}
+
+The argument is the one of Sun, Bhatti and Elkouss [arXiv:2611.37185]. We write it out to make clear that it uses only the properties listed in Lemma~1, and to include public labels such as BB84 basis choices.
+
+\subsection{Model}
+Each of $n$ rounds carries a public label $\ell_i$, drawn independently of everything else. Examples are the pair of bases in BB84, or a trivial label. Given the labels, round $i$ gives Alice $X_i$, Bob $Y_i$ and Eve a pure state $\ket{e^{\ell_i}_{z_i}}$, where $z_i=(x_i,y_i)$. Rounds are independent. Conditioned on $z^n$ and $\ell^n$, Eve's state is $\ket{e_{z^n}}=\bigotimes_i\ket{e^{\ell_i}_{z_i}}$.
+
+Alice and Bob hold private randomness $R_A,R_B$ and may use public randomness $R$. These three are mutually independent and independent of the source. The protocol is any interactive classical public discussion. Each message is a function of the speaker's local view, the public randomness and the previous transcript. The complete transcript $T$ contains the labels, the public randomness, all messages, the acceptance decision and the output length. On the event $\mathrm{pass}$, which is determined by $T$, Alice and Bob output $K_A=k_A(U,T)$ and $K_B=k_B(V,T)$, where $U=(X^n,R_A)$ and $V=(Y^n,R_B)$.
+
+For each label $\ell$ we are given a joint law of $(J,X,Y)$ that reproduces the source's law of $(X,Y)$ and satisfies $X\perp\!\!\!\perp Y\,|\,J$. We are also given Hermitian operators $F^{\ell}_j$ satisfying (i) and (ii) of Lemma~1 with $W^\ell(j|z)=\Pr[J=j|Z=z,\ell]$. All alphabets are finite.
+
+\subsection{Step 1: auxiliary variables and conditional independence}
+Conditionally on $(z^n,\ell^n)$, draw $J^n$ from $\prod_iW^{\ell_i}(j_i|z_i)$. Use fresh randomness that is independent of $R_A,R_B,R$ and of Eve's system. This variable is fictitious and is used only in the analysis.
+
+The triples $(J_i,X_i,Y_i)$ are independent across rounds and have the joint law above. Hence $X^n\perp\!\!\!\perp Y^n\,|\,(J^n,\ell^n)$. Since $R_A$ and $R_B$ are independent of everything else, also $U\perp\!\!\!\perp V\,|\,(J^n,\ell^n,R)$.
+
+Each message restricts only the speaker's view. So for every transcript value $t$, the set of $(u,v)$ consistent with $t$ is a rectangle $\mathcal U_t\times\mathcal V_t$ (Bar-Yossef, Jayram, Kumar and Sivakumar, Lemma~6.7). Conditioning a product law on a rectangle keeps it a product law. Hence
+\begin{equation}
+U\perp\!\!\!\perp V\,|\,(J^n,T),
+\end{equation}
+because $T$ contains $\ell^n$ and $R$. In particular the signs $\kappa_A=(-1)^{K_{A,1}}$ and $\kappa_B=(-1)^{K_{B,1}}$ of the first key bits satisfy $\kappa_A\perp\!\!\!\perp\kappa_B\,|\,(J^n,T)$ on $\mathrm{pass}$.
+
+\subsection{Step 2: the estimator and its moments}
+For a function $g$ on $\mathcal J^n$ let $H^{\ell^n}_g=\sum_{j^n}g(j^n)\bigotimes_iF^{\ell_i}_{j_i}$, which is Hermitian. For one round, the map $\mathcal C_z:f\mapsto\sum_jf(j)F_j\ket{e_z}$ is well defined on $L^2(W(\cdot|z))$, by the second part of (i). It is a contraction, by (ii). The $n$-round space $L^2(\prod_iW(\cdot|z_i))$ is the tensor product of the one-round spaces, and $H_g\ket{e_{z^n}}=(\bigotimes_i\mathcal C_{z_i})g$. Tensor products of contractions are contractions, so
+\begin{align}
+\bra{e_{z^n}}H_g\ket{e_{z^n}}&=\sum_{j^n}g(j^n)\prod_i\bra{e_{z_i}}F_{j_i}\ket{e_{z_i}}=\E[g(J^n)\,|\,z^n,\ell^n], \label{s1}\\
+\bra{e_{z^n}}H_g^2\ket{e_{z^n}}&=\big\|(\textstyle\bigotimes_i\mathcal C_{z_i})g\big\|^2\le\E[g(J^n)^2\,|\,z^n,\ell^n]. \label{s2}
+\end{align}
+The first line uses the first part of (i).
+
+\subsection{Step 3: Eve's guess}
+Condition everything on $\mathrm{pass}$. For an accepted transcript $t$ define $g_t(j^n)=\E[\kappa_B\,|\,J^n=j^n,T=t]$, with any value in $[-1,1]$ on null events. Then $|g_t|\le1$. By Step 1,
+\begin{equation}
+\E[\kappa_A\,g_T(J^n)]=\E\big[\E[\kappa_A|J^n,T]\,\E[\kappa_B|J^n,T]\big]=\E[\kappa_A\kappa_B]. \label{s3}
+\end{equation}
+
+After seeing $T=t$, Eve measures $H_{g_t}$ in its eigenbasis and obtains a real outcome $h$. Conditioned on $(Z^n,\ell^n)=(z^n,\ell^n)$, Eve's state is $\ket{e_{z^n}}$, whatever the values of $R_A,R_B,R$, $T$ and the keys. Likewise $J^n$ is independent of $(T,\kappa_A)$ given $(Z^n,\ell^n)$. Combining these facts with Eqs.~\eqref{s1} and~\eqref{s2},
+\begin{align}
+\E[h\,|\,Z^n,T,\kappa_A]&=\E[g_T(J^n)\,|\,Z^n,T,\kappa_A],\\
+\E[h^2\,|\,Z^n,T,\kappa_A]&\le\E[g_T(J^n)^2\,|\,Z^n,T,\kappa_A]\le1 .
+\end{align}
+Averaging and using Eq.~\eqref{s3},
+\begin{equation}
+\E[(\kappa_A-h)^2]=1-2\E[\kappa_Ah]+\E[h^2]\le2-2\E[\kappa_A\kappa_B]=4\Pr[\kappa_A\neq\kappa_B]\le4\epsilon_{\rm cor}.
+\end{equation}
+
+Let Eve guess $\hat\kappa=\mathrm{sign}(h)$, with $\mathrm{sign}(0)=+1$. A wrong guess forces $(\kappa_A-h)^2\ge1$, so by Markov's inequality $\Pr[\hat\kappa\neq\kappa_A]\le4\epsilon_{\rm cor}$.
+
+\subsection{Step 4: secrecy}
+The guessing procedure is a measurement on Eve's systems and the transcript, followed by a comparison with the first bit of $K_A$. Applied to the ideal state $\tau_\ell\otimes\sigma_{E^nT|{\rm pass}}$, it succeeds with probability exactly $1/2$. Trace distance bounds the difference of the success probabilities, so
+\begin{equation}
+\epsilon_{\rm sec}\ge(1-4\epsilon_{\rm cor})-\tfrac12 .
+\end{equation}
+This proves Lemma~1. With variable output length, apply the argument to the first bit on the event that the key is non-empty. $\square$
+
+\section{Details for depolarized qudits}
+
+\subsection{Eve's states}
+Write $\ket{\psi}=\sum_{m,n}\sqrt{\lambda_{mn}}\ket{\Phi_{mn}}_{AB}\ket{m,n}_E$, where $\lambda_{00}=F$ and $\lambda_{mn}=\mu$ otherwise. Since $\braket{x,y}{\Phi_{mn}}=d^{-1/2}\omega^{mx}\delta_{y,x+n}$, Eve's unnormalized conditional state for the outcome $(x,x+n)$ is $d^{-1/2}\sum_m\sqrt{\lambda_{mn}}\,\omega^{mx}\ket{m,n}$.
+\begin{itemize}
+\item Different $n$ give orthogonal states.
+\item For $n\neq0$ all weights equal $\mu$, so the $d$ states with fixed $n$ are proportional to Fourier vectors and are orthonormal.
+\item For $n=0$ the normalized states $\ket{e_x}$ have $\braket{e_x}{e_{x'}}=p_0^{-1}\sum_m\lambda_{m0}\omega^{m(x'-x)}=(F-\mu)/p_0=g$ for $x\neq x'$.
+\end{itemize}
+
+\subsection{The threshold}
+We have $g=(r-1)/(r+d-1)$ and $e=d/(r+d-1)$, where $r=F/\mu$. The condition $g^2=e$ reads $r^2-(d+2)r+1-d^2+d=0$, whose positive root is $r^*=\big(d+2+d\sqrt5\big)/2$. Then $r^*-1=d\varphi$ and $r^*+d-1=d\varphi^2$, so $g=1/\varphi$ and $e=1/\varphi^2=g^2$, independently of $d$. The error rate is $\epsilon=d(d-1)\mu=d(d-1)/(r+d^2-1)$, which at $r^*$ equals $(d-1)/(d+\varphi)$.
+
+\subsection{Non-negativity of the weights}
+Let $d\ge3$ and $k=\lfloor gd+2g^2\rfloor$. We use $g^2=1-g$, $g^3=2g-1$, $g^4=2-3g$ and $2g^2-2=-2g$.
+\begin{enumerate}
+\item \textit{Range of $k$.} Since $gd+2g^2\ge3g+2g^2>2.6$, we have $k\ge2$. Since $gd+2g^2<d$ for $d>2$, we have $k\le d-1$. Hence $\binom{d-3}{k-2}\ge1$ and $\alpha_k>0$.
+\item \textit{$\alpha_d\ge0$.} This is equivalent to $(k-2)/(d-k)\le\varphi$, which rearranges to $k\le(\varphi d+2)/\varphi^2=gd+2g^2$.
+\item \textit{$\alpha_1>0$.} By Vandermonde, $\binom{d-1}{k-1}=\binom{d-3}{k-1}+2\binom{d-3}{k-2}+\binom{d-3}{k-3}$. Using $\binom{d-3}{k-3}/\binom{d-3}{k-2}=(k-2)/(d-k)$ and $\binom{d-3}{k-1}/\binom{d-3}{k-2}=(d-k-1)/(k-1)$,
+\begin{equation}
+\binom{d-1}{k-1}\alpha_k+\alpha_d=g^4\frac{d-k-1}{k-1}+2g^4+g^3 .
+\end{equation}
+Since $2g^4+g^3=3-4g$, this gives $\alpha_1=4g-2-g^4\frac{d-k-1}{k-1}$.
+
+The floor gives $k>gd+2g^2-1$, so $k-1\ge g(d-2)$ and $d-k-1\le d-gd-2g^2=g^2(d-2)$. Hence $(d-k-1)/(k-1)\le g$ and
+\begin{equation}
+\alpha_1\ge4g-2-g^5\approx0.382>0 .
+\end{equation}
+\end{enumerate}
+We confirmed these inequalities numerically for every $3\le d\le2\times10^5$.
+
+\subsection{The block computation $A=G$}
+Fix $x$ and write $r=[d]\setminus\{x\}$. Over the subsets $S\ni x$ of size $k$:
+\begin{itemize}
+\item $\sum_S\mathbf1_{S\setminus x}=\binom{d-2}{k-2}\mathbf1_r$;
+\item $\sum_S\mathbf1_{S\setminus x}\mathbf1_{S\setminus x}^T$ has diagonal $\binom{d-2}{k-2}$ and off-diagonal $\binom{d-3}{k-3}$ on $r$.
+\end{itemize}
+With $m^S=\alpha_k(\delta_x+\varphi\mathbf1_{S\setminus x})$,
+\begin{align}
+A&=\sum_k\Big[\tbinom{d-1}{k-1}\alpha_k\,\delta_x\delta_x^T+\varphi\tbinom{d-2}{k-2}\alpha_k(\delta_x\mathbf1_r^T+\mathbf1_r\delta_x^T)\nonumber\\
+&\qquad+\varphi^2\alpha_k\big(\tbinom{d-3}{k-2}I_r+\tbinom{d-3}{k-3}\mathbf1_r\mathbf1_r^T\big)\Big],
+\end{align}
+where we used $\binom{d-2}{k-2}-\binom{d-3}{k-3}=\binom{d-3}{k-2}$.
+
+With the weights of Eq.~(9) of the main text, the three sums are:
+\begin{itemize}
+\item $\sum_k\binom{d-3}{k-2}\alpha_k=g^4$;
+\item $\sum_k\binom{d-3}{k-3}\alpha_k=g^3$;
+\item $\sum_k\binom{d-2}{k-2}\alpha_k=g^4+g^3=g^2$.
+\end{itemize}
+Hence
+\begin{equation}
+A=\delta_x\delta_x^T+g(\delta_x\mathbf1_r^T+\mathbf1_r\delta_x^T)+\varphi^2g^4I_r+\varphi^2g^3\mathbf1_r\mathbf1_r^T .
+\end{equation}
+Since $\varphi^2g^4=g^2=1-g$ and $\varphi^2g^3=g$, this equals $(1-g)I+g\mathbf1\mathbf1^T=G$. We also verified $A=G$ by summing over all subsets explicitly, in 60-digit arithmetic, for $3\le d\le14$.
+
+\section{Reduction in Corollary 1}
+Let $\lambda_1$ be the largest weight.
+\begin{itemize}
+\item A basis pairs $\lambda_1$ with some $\lambda_j$. If $\lambda_1+\lambda_j<1/2$, the error rate in that basis exceeds $1/2$. Then $(\lambda_1-\lambda_j)^2\le(\lambda_1+\lambda_j)^2<(\lambda_1+\lambda_j)(1-\lambda_1-\lambda_j)$, so the condition fails. After Bob flips his outcome, the relevant pair is the complementary one $\{k,l\}$, with $s=\lambda_k+\lambda_l>1/2$.
+\item Such a pair cannot satisfy the advantage-distillation condition. Since $\lambda_k,\lambda_l\le\lambda_1\le1-s$, we have $|\lambda_k-\lambda_l|\le2-3s$. Also $s\le2(1-s)$, so $s\le2/3$. On $1/2<s\le2/3$ we have $s(1-s)-(2-3s)^2=-10s^2+13s-4>0$.
+\end{itemize}
+Hence only pairs containing $\lambda_1$ can give key.
+
+\section{Symbol-or-flag auxiliary variables are insufficient for $d\ge3$}
+
+\begin{lemma}
+Let $d\ge3$. Consider the depolarized qudit source, and auxiliary variables $J\in\{0,\dots,d-1\}\cup\{\perp\}$ with $X=Y=J$ when $J\neq\perp$. Lemma~1 can be applied with such a $J$ if and only if
+\begin{equation}
+(1-e)(1+(d-2)g)\le(1-g)(1+(d-1)g).
+\end{equation}
+At the advantage-distillation threshold this inequality fails.
+\end{lemma}
+
+\begin{proof}
+\textit{The law of $J$ is forced.} Given $J=\perp$, the pair $(X,Y)$ must be a product distribution that produces the constant off-diagonal value $\mu$. Writing it as $p_A\otimes p_B$, we need $p_A(x)p_B(y)$ to be constant over all $x\neq y$. For $d\ge3$, any two values $y,y'$ share a third value $x\notin\{y,y'\}$, which gives $p_B(y)=p_B(y')$. Hence $p_B$ is uniform, and likewise $p_A$, so the component is uniform with weight $d^2\mu$. Then $W(x|xx)=1-d\mu/p_0=1-e$.
+
+\textit{The operators $F_x$ are forced.} The operator $F_x$ is Hermitian and must annihilate every $\ket{e_z}$ with $z\neq(x,x)$. These vectors span the orthogonal complement of $\ket{v_x}$. Hence $F_x=c\ket{v_x}\bra{v_x}$, and (i) gives $c=1-e$.
+
+\textit{Necessity.} Take $f=\delta_x$ in (ii). This gives $(1-e)^2\|v_x\|^2\le1-e$, that is $(1-e)(G^{-1})_{xx}\le1$. For $G=(1-g)I+g\mathbf1\mathbf1^T$,
+\begin{equation}
+(G^{-1})_{xx}=\frac{1+(d-2)g}{(1-g)(1+(d-1)g)} .
+\end{equation}
+
+\textit{Sufficiency.} Take $F_\perp=I-\sum_xF_x$. As in Theorem~1, the two sides of (ii) differ by $(1-e)|\Delta|^2[1-(1-e)\|v_x\|^2]$.
+
+\textit{Failure at the threshold.} At the threshold $e=g^2$ and $g=1/\varphi$, so $1-e=g$. The left side minus the right side is
+\begin{equation}
+g\big[1+(d-2)g\big]-g^2\big[1+(d-1)g\big]=g\big[1+(d-3)g-(d-1)g^2\big]=g(d-2)(2g-1),
+\end{equation}
+which is positive for $d\ge3$ because $2g-1=\sqrt5-2>0$.
+\end{proof}
+
+For $d=2$ the two sides agree, which is why the construction of Sun, Bhatti and Elkouss reaches the six-state threshold. For $d=3$ the condition gives $F/\mu\le(5+3\sqrt3)/2$. The semidefinite program over all operators reproduces this value.
+
+\section{Two-basis qudit protocols}
+
+\begin{lemma}\label{lem:forced}
+Let $d\ge3$, and suppose that for each $n\neq0$ Eve's states $\ket{e_{x,x+n}}$ do not depend on $x$. Then for every auxiliary variable satisfying property (i) of Lemma~1, each component of the law of $(X,Y)$ given $J=j$ is either a point mass on a diagonal pair $(x,x)$ or the uniform distribution on $[d]^2$, up to components that carry no weight on error pairs.
+\end{lemma}
+
+\begin{proof}
+For $z=(x,x+n)$ the vector $F_j\ket{e_z}$ does not depend on $x$, so $W(j|x,x+n)=\bra{e_z}F_j\ket{e_z}$ is constant in $x$. All error pairs in a sector have the same probability, so the component $Q_j=p_A\otimes p_B$ has $p_A(x)p_B(x+n)=c_n$, independent of $x$, for every $n\neq0$.
+
+If some $c_n>0$, then $p_A$ and $p_B$ have full support, so every $c_n>0$. Comparing $n=1$ and $n=2$ gives $p_B(y)/p_B(y+1)=c_1/c_2$ for all $y$. Going once around the cycle forces this ratio to be $1$, so $p_B$ is uniform, and then $p_A$ is uniform as well.
+
+If every $c_n=0$, the component is supported on the diagonal. Being a product, it is then a point mass on some $(x,x)$.
+\end{proof}
+
+For the attack that is optimal against advantage distillation in the two-basis protocol (weights $\lambda_{0n}=\lambda_{m0}=D/(d-1)$ and $\lambda_{mn}=0$ for $m,n\neq0$), the hypothesis of Lemma~\ref{lem:forced} holds. The converse is therefore limited to the symbol-or-full-set dictionary.
+
+For $d=3$ that dictionary certifies zero key for $29.31\%\le D\le47.88\%$. At larger $D$ the condition fails again because $G$ becomes singular, which is irrelevant for the gap. Here the analytic condition $1-\tfrac32D\le9/[(1-2D)^{-1}+4D^{-1}]$ and the full semidefinite program agree to $10^{-4}$. Advantage distillation works for $D<27.39\%$. For attacks with $\lambda_{mn}>0$ ($m,n\neq0$) the hypothesis of Lemma~\ref{lem:forced} fails. In a scan at $D=28.5\%$ over 16 such attacks consistent with the two-basis statistics, the semidefinite program over rectangular components gave $\kappa>1$ in every case, with the smallest value at $\lambda_{mn}=0$. We have no proof that no other attack helps. The same analysis for larger $d$ gives the following values.
+\begin{center}
+\begin{tabular}{c|cccc}
+$d$ & 3 & 4 & 5 & 6\\ \hline
+advantage distillation works below & 27.39\% & 31.38\% & 33.92\% & 35.71\%\\
+forced-dictionary converse from & 29.31\% & 34.25\% & 37.30\% & 39.36\%
+\end{tabular}
+\end{center}
+
+\section{Qutrit phase noise}
+
+Let $d=3$, $\lambda_{mn}=\mu$ for $n\neq0$, and let $\lambda_{00},\lambda_{10},\lambda_{20}\ge0$ be arbitrary, with $p_0=\lambda_{00}+\lambda_{10}+\lambda_{20}$. Measured in the computational basis, $P(x,x)=p_0/3$ and $P(x,y)=\mu$ for $x\neq y$, so $e=3\mu/p_0$. Eve's equal-outcome states are $\ket{e_x}=p_0^{-1/2}\sum_m\sqrt{\lambda_{m0}}\,\omega^{mx}\ket{m,0}$, with Gram matrix $G_{xy}=\braket{e_x}{e_y}=\gamma_{y-x}$, where $\gamma_1=\gamma=(\lambda_{00}+\omega\lambda_{10}+\omega^2\lambda_{20})/p_0$ and $\gamma_2=\bar\gamma$. Her error-outcome states are orthonormal and orthogonal to the $\ket{e_x}$.
+
+\subsection{Advantage distillation}
+After a block of $N$ rounds of the repetition code, accepted blocks have Bob's error probability $O(e^N)$, so $H(K|B)=O(Ne^N)$. Eve's three states for the key values have pairwise overlaps of modulus $|\gamma|^N$, so $H(K|E)=\Theta(|\gamma|^{2N})$. Blocks containing errors occur with relative probability $O(e^N)$. So one-way processing after advantage distillation gives key for large $N$ when $|\gamma|^2>e$, as in the analysis of Bae and Ac\'in. This gives the ``only if'' direction of Theorem~3. (We only use that advantage distillation works when $|\gamma|^2>e$.)
+
+\subsection{Eve-held labels}
+\begin{lemma}\label{lem:convex}
+Let $\rho_{AB}=\sum_kp_k\rho^{(k)}_{AB}$, and suppose that each source $\rho^{(k)}$, measured in the same bases, satisfies the hypotheses of Lemma~1 with some $J^{(k)}$ and $F^{(k)}_j$. Then so does $\rho$.
+\end{lemma}
+\begin{proof}
+All purifications of $\rho_{AB}$ are related by isometries on Eve's side, and Eve may apply any isometry. So we may take her purification to be $\ket\Psi=\sum_k\sqrt{p_k}\ket{\psi^{(k)}}_{ABE}\ket k_{E'}\ket k_{E''}$, where $\ket{\psi^{(k)}}$ purifies $\rho^{(k)}$. Given $Z=z$, Eve's state is $\ket{e_z}\propto\sum_k\sqrt{p_kP^{(k)}(z)}\,\ket{e^{(k)}_z}\ket k\ket k$. Let $J=(k,j)$, with $\Pr[J=(k,j)|z]=p(k|z)W^{(k)}(j|z)$, where $p(k|z)=p_kP^{(k)}(z)/P(z)$. Then $X\perp\!\!\!\perp Y|J$. Set $F_{(k,j)}=F^{(k)}_j\otimes\ket k\bra k\otimes I$. Then $\bra{e_z}F_{(k,j)}\ket{e_z}=p(k|z)W^{(k)}(j|z)$, and $F_{(k,j)}\ket{e_z}=0$ whenever this weight vanishes. For (ii),
+\begin{equation}
+\Big\|\sum_{k,j}f(k,j)F_{(k,j)}\ket{e_z}\Big\|^2=\sum_kp(k|z)\Big\|\sum_jf(k,j)F^{(k)}_j\ket{e^{(k)}_z}\Big\|^2\le\sum_{k,j}p(k|z)W^{(k)}(j|z)|f(k,j)|^2 .
+\end{equation}
+\end{proof}
+A pure product state satisfies Lemma~1 with $J$ constant and $F=I$, because Eve's state does not depend on $z$. Every separable state is a convex combination of pure product states, so by Lemma~\ref{lem:convex} every separable state satisfies Lemma~1.
+
+\subsection{Proof of Theorem 3}
+\textit{The threshold.} Let $\lambda_{10}=\lambda_{20}$ and $\lambda_{00}>\lambda_{10}>0$, so that $\gamma=(\lambda_{00}-\lambda_{10})/p_0\in(0,1)$ is real, and suppose $\gamma^2=e$. Then $G=(1-\gamma)I+\gamma\mathbf1\mathbf1^T$ is invertible. Take $J=S\subseteq\{0,1,2\}$, nonempty, with $X,Y$ independent and uniform on $S$, and set
+\begin{equation}
+W_1=1-2e+\gamma^3,\qquad W_2=e-\gamma^3,\qquad W_3=\gamma^3,\qquad\pi_S=W_{|S|}|S|^2p_0/3 .
+\end{equation}
+Since $\gamma^3=e^{3/2}\le e$ and $1-2e+e^{3/2}$ is decreasing on $[0,1]$ with value $0$ at $e=1$, all weights are non-negative. The diagonal of the mixture is $\frac{p_0}{3}(W_1+2W_2+W_3)=p_0/3$, and the off-diagonal entries are $\frac{p_0}{3}(W_2+W_3)=\frac{p_0}{3}e=\mu$. So the mixture reproduces the source, with $W(S|xx)=W_{|S|}$ and $W(S|xy)=W_{|S|}/e$ for $x\neq y\in S$.
+
+Let $K=I+(G-I)/e$, so $K_{xx}=1$ and $K_{xy}=\gamma/e=1/\gamma$ for $x\neq y$. With $\ket{v_a}$ the reciprocal basis of the equal sector, define
+\begin{equation}
+F_S=\sum_{a,b\in S}W_{|S|}K_{ab}\ket{v_a}\bra{v_b}+\sum_{x\neq y,\ x,y\in S}W(S|xy)\ket{e_{xy}}\bra{e_{xy}} .
+\end{equation}
+For $|S|=3$ and $\gamma=g$ this is the qutrit case of Theorem~2. Property (i) and the error outcomes are handled exactly as there. On the equal outcome $x=0$, as in Theorem~2, (ii) is equivalent to $A\le G$ with $A=\sum_{S\ni0}m^S(m^S)^\dagger/W_{|S|}$ and $m^S_y=W_{|S|}K_{y0}\mathbf 1[y\in S]$. Computing,
+\begin{equation}
+A_{00}=W_1+2W_2+W_3=1,\quad A_{0y}=(W_2+W_3)\frac{\gamma}{e}=\gamma,\quad A_{yy}=(W_2+W_3)\frac{\gamma^2}{e^2}=1,\quad A_{12}=W_3\frac{\gamma^2}{e^2}=\gamma ,
+\end{equation}
+for $y\in\{1,2\}$. So $A=G$, and by cyclic symmetry the same holds at $x=1,2$. Lemma~1 applies.
+
+\textit{The whole region.} Write the source as $(\lambda_{00},\lambda_1,\mu)$ with $\lambda_{10}=\lambda_{20}=\lambda_1$ and $\lambda_{00}+2\lambda_1+6\mu=1$. The set $R$ of states in this triangle ($\lambda_{00},\lambda_1,\mu\ge0$) with $\lambda_{00}\ge\lambda_1$ and $(\lambda_{00}-\lambda_1)^2\le3\mu(\lambda_{00}+2\lambda_1)$ is the intersection of the triangle, a half-plane and the preimage of a rotated second-order cone under an affine map. So it is convex and compact. Its boundary consists of three pieces:
+\begin{itemize}
+\item the arc where equality holds, from $(\tfrac13,\tfrac13,0)$ to $(\tfrac13,0,\tfrac19)$;
+\item the segment of the edge $\lambda_1=0$ from $(\tfrac13,0,\tfrac19)$ to $(0,0,\tfrac16)$;
+\item the segment $\lambda_{00}=\lambda_1$ back to $(\tfrac13,\tfrac13,0)$.
+\end{itemize}
+Its extreme points are therefore the points of the arc and the vertex $(0,0,\tfrac16)$. The interior points of the arc are the threshold sources treated above. The endpoint $(\tfrac13,0,\tfrac19)$ is $\tfrac13\Phi_{00}+\tfrac19(I-\sum_k\ket{kk}\bra{kk})$. It is separable, being the average of $\ket\psi\bra\psi\otimes\ket{\bar\psi}\bra{\bar\psi}$ over $\ket\psi=3^{-1/2}\sum_ke^{i\theta_k}\ket k$ with independent uniform phases $\theta_k$. The endpoint $(\tfrac13,\tfrac13,0)$ is $\tfrac13\sum_k\ket{kk}\bra{kk}$, and the vertex is $\tfrac16\sum_{k,\,n\neq0}\ket{k,k+n}\bra{k,k+n}$; both are separable. Every point of $R$ is a finite convex combination of extreme points, so Lemma~\ref{lem:convex} gives zero key on all of $R$. Outside $R$, with $\lambda_{00}\ge\lambda_1$, advantage distillation gives key. This proves Theorem~3.
+
+\subsection{The pairwise ceiling}
+\begin{lemma}\label{lem:ceiling}
+For any source and any auxiliary variable satisfying Lemma~1, and any $x\neq y$ with $P(x,x),P(y,y)>0$,
+\begin{equation}
+|\braket{e_{xx}}{e_{yy}}|^2\le\frac{P(x,y)+P(y,x)}{2\sqrt{P(x,x)P(y,y)}} .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $e_x=e_{xx}$ and $W_j^x=W(j|xx)$. With $f\equiv1$, (ii) gives $\|\sum_jF_j\ket{e_x}\|\le1$, while (i) gives $\bra{e_x}\sum_jF_j\ket{e_x}=1$. Hence $\sum_jF_j\ket{e_x}=\ket{e_x}$. Let $a_j=\bra{e_y}F_j\ket{e_x}$, so that $\sum_ja_j=\braket{e_y}{e_x}$. By (i), $a_j=0$ unless $W^x_jW^y_j>0$. Condition (ii) at $xx$ says that $f\mapsto\sum_jf(j)F_j\ket{e_x}$ is a contraction from $L^2(W^x)$. Its adjoint applied to $\ket{e_y}$ gives $\sum_j|a_j|^2/W^x_j\le1$, and in the same way $\sum_j|a_j|^2/W^y_j\le1$. By Cauchy--Schwarz and $2/\sqrt{W^xW^y}\le1/W^x+1/W^y$,
+\begin{equation}
+|\braket{e_y}{e_x}|^2\le\Big(\sum_j|a_j|\Big)^2\le\sum_j\frac{|a_j|^2}{\sqrt{W^x_jW^y_j}}\ \sum_j\sqrt{W^x_jW^y_j}\le\sum_j\sqrt{W^x_jW^y_j} .
+\end{equation}
+Finally $W^x_j=\pi_jQ_j(x,x)/P(x,x)$, where $Q_j=p_A\otimes p_B$ is the law of $(X,Y)$ given $J=j$. Since $Q_j(x,x)Q_j(y,y)=Q_j(x,y)Q_j(y,x)\le\big[\tfrac12(Q_j(x,y)+Q_j(y,x))\big]^2$, summing over $j$ gives the claim.
+\end{proof}
+For depolarized bit errors the right-hand side equals $e$. Then Lemma~1 can never certify a source with $|\gamma|^2>e$, which is exactly where advantage distillation works.
+
+\subsection{The phase obstruction}
+\begin{lemma}\label{lem:phase}
+In the setting of this section, suppose $|\gamma|^2=e>0$. Then an auxiliary variable satisfying Lemma~1 exists if and only if $\gamma^3>0$.
+\end{lemma}
+\begin{proof}
+If $\gamma^3>0$, a cyclic relabelling of $m$ makes $\gamma$ real and positive, so that $\lambda_{10}=\lambda_{20}<\lambda_{00}$. If $\lambda_{10}>0$ the construction above applies. If $\lambda_{10}=0$, then $\gamma=e=1$ and the state is the separable endpoint $(\tfrac13,0,\tfrac19)$.
+
+Conversely, suppose an auxiliary variable exists. For every pair $x\neq y$ the chain of inequalities in Lemma~\ref{lem:ceiling} is a chain of equalities, since both ends equal $e$. Equality forces the following:
+\begin{itemize}
+\item[(a)] Equality in the last step forces $Q_j(x,y)=Q_j(y,x)$ for every $j$ with $W^x_jW^y_j>0$. It also forces every $j$ with $Q_j(x,y)+Q_j(y,x)>0$ to have $W^x_jW^y_j>0$.
+\item[(b)] Equality in Cauchy--Schwarz gives $|a_j|=c\sqrt{W^x_jW^y_j}$ with $c>0$ for all such $j$, so every such $a_j$ is nonzero. Equality in $2/\sqrt{W^xW^y}\le1/W^x+1/W^y$ then gives $W^x_j=W^y_j$.
+\item[(c)] Equality in $|\sum a_j|\le\sum|a_j|$ makes all $a_j$ share the phase of $\braket{e_y}{e_x}$. Together with $\sum_jW^x_j=e$ over these $j$, this gives $a_j=W^x_j\braket{e_y}{e_x}/e$.
+\end{itemize}
+From $W^x_j=W^y_j$ and $Q_j=p_A\otimes p_B$ we get $p_A(x)=p_A(y)$ and $p_B(x)=p_B(y)$. Combining this with (a) for all pairs, every component is either a point mass on a diagonal pair or uniform on $S\times S$ with $|S|\ge2$. For each pair, the components containing both points carry total weight $e$ at $xx$.
+
+Now apply (ii) at $x=0$. Let $m^j_y=\bra{e_y}F_j\ket{e_0}$ and $D={\rm diag}_jW^0_j$. For $c\in\mathbb C^3$ and $\ket\psi=\sum_yc_y\ket{e_y}$, so that $\|\psi\|^2=c^\dagger Gc$, (ii) and Cauchy--Schwarz give $|\sum_jf(j)\,c^\dagger m^j|^2\le\|\psi\|^2\sum_jW^0_j|f(j)|^2$ for all $f$. Taking the supremum over $f$ gives $c^\dagger Nc\le c^\dagger Gc$ with $N:=\sum_jm^j(m^j)^\dagger/W^0_j$. So $N\le G$, whether or not $G$ is invertible. By the above, $m^j_0=W^0_j$, $m^j_y=W^0_jG_{y0}/e$ for $y\in S_j\setminus\{0\}$, and $m^j_y=0$ otherwise. So $N_{00}=1=G_{00}$, $N_{y0}=G_{y0}$, and $N_{yy}=e\,|G_{y0}|^2/e^2=1=G_{yy}$. Hence $G-N$ has zero diagonal, and $G-N\ge0$ forces $N=G$. The remaining entry is $N_{12}=W_TG_{10}\overline{G_{20}}/e^2=W_T\bar\gamma^2/e^2$, where $W_T$ is the total weight of the full-set components. Setting it equal to $G_{12}=\gamma$ gives $W_T=\gamma^3e^2/|\gamma|^4=\gamma^3$. Since $W_T\ge0$ and $\gamma\neq0$, we get $\gamma^3>0$.
+\end{proof}
+Since $\arg\gamma^3$ is invariant under cyclic relabelling, $\gamma^3>0$ holds exactly when the two smaller of $\lambda_{00},\lambda_{10},\lambda_{20}$ are equal and strictly below the largest. In particular, for $\lambda_{10}\neq\lambda_{20}$ with $\lambda_{00}$ the largest, no auxiliary variable reaches the advantage-distillation threshold.
+
+\section{Numerical checks}
+The scripts will be released with the paper. They check the following.
+\begin{itemize}
+\item (a) For 6000 random Bell-diagonal states, in both bases, the operators of Theorem~1 give a contraction if and only if Eq.~(4) holds.
+\item (b) The two-copy identities~\eqref{s1} and~\eqref{s2}, for random $g$.
+\item (c) The explicit qudit construction of Theorem~2 in the full $d^2$-dimensional Hilbert space, for $d=2,\dots,10$. The decomposition is exact, (i) holds to $10^{-15}$, and the contraction norm equals $1$.
+\item (d) The semidefinite program of Eq.~(1) over all rectangular product components. It reproduces the qubit threshold $1/5$ and gives the qutrit crossover in $[5.8531,5.8547]$, which contains $(5+3\sqrt5)/2=5.8541$.
+\item (e) Qutrit Weyl noise with $\lambda_{mn}=\mu$ for $n\neq0$ and $(\lambda_{10},\lambda_{20})=(0.2\mu,1.8\mu)$. Over uniform rectangular components the program certifies zero key only up to $F/\mu\approx4.45$, while advantage distillation works beyond $5.55$. With $(\mu,\mu)$, the isotropic case, it reproduces the threshold $5.854$.
+\item (f) With the symbol-or-$\perp$ dictionary, the optimal qutrit converse is $F/\mu=(5+3\sqrt3)/2$, strictly below the advantage-distillation threshold.
+\item (g) The explicit certificate of Theorem~3 in the full $9$-dimensional Hilbert space, at the threshold for $\lambda_{10}/\mu\in\{0.05,0.3,1,2,5,20\}$. The mixture reproduces $P$ to $10^{-16}$, (i) holds to $10^{-14}$, and the contraction norm equals $1$ to $12$ digits. For $\lambda_{10}=\mu$ the weights reduce to those of Theorem~2.
+\item (h) For symmetric phase errors the semidefinite program gives $\kappa>1$ just above the threshold of Theorem~3 (for example $\kappa=1.0083$ at $\lambda_{10}/\mu=2$, $\lambda_{00}/\mu=8.1$, where the threshold is $8$), as required by Lemma~\ref{lem:ceiling}. Adding random non-uniform product components to the dictionary at the unequal-weight point $(0.2\mu,1.8\mu)$, $\lambda_{00}/\mu=5$, leaves the optimal value unchanged ($\kappa=1.13025$), consistent with Lemma~\ref{lem:phase}.
+\end{itemize}
+
+\end{document}

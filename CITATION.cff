@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Resolution of the BB84 bound-secrecy problem and exact limits of classical key distillation"
+authors:
+  - family-names: Mishra
+    given-names: Ansh
+  - family-names: Senthilkumar
+    given-names: Aryan
+date-released: 2026-12-03
+license: MIT
+repository-code: "https://github.com/anshM123/BB84-Bound-Secrecy"
+keywords:
+  - quantum key distribution
+  - BB84
+  - bound secrecy
+  - advantage distillation
+  - classical post-processing

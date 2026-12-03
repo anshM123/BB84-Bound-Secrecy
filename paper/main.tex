@@ -1,0 +1,216 @@
+\documentclass[aps,prl,twocolumn,superscriptaddress,nofootinbib]{revtex4-2}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,graphicx}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle #1|}
+\newcommand{\braket}[2]{\langle #1|#2\rangle}
+
+\begin{document}
+
+\title{Resolution of the BB84 bound-secrecy problem and exact limits of classical key distillation}
+
+\author{Ansh Mishra}
+\author{Aryan Senthilkumar}
+
+\date{\today}
+
+\begin{abstract}
+With two-way classical post-processing, BB84 gives a secret key up to a bit-error rate of 20\%, while the underlying state stays entangled up to 25\%. Whether a cleverer classical protocol can close this gap has been open for more than two decades. We prove that none can. More generally, we show that repetition-code advantage distillation is optimal among all classical protocols in two settings. The first is every qubit source produced by a Pauli channel. The second is the depolarized qudit source in every dimension $d$, where the exact threshold is $(d-1)/(d+\varphi)$ with $\varphi$ the golden ratio. This fixes the noise tolerance of BB84 and of the six-state protocol under arbitrary Pauli noise. It also exhibits regions of bound secrecy, where entanglement is distillable but key is not distillable by classical means. The qudit case is solved with auxiliary variables that take values in subsets of the alphabet. We prove that the auxiliary variables used before cannot reach the threshold. Subset variables also give the exact threshold for qutrit noise with depolarized bit errors whose two smaller phase-error weights are equal. When these weights differ, a Bargmann phase of Eve's states, invisible in the key-basis data, provably prevents every converse of this kind from reaching the threshold. A similar obstruction appears for two-basis qudit protocols.
+\end{abstract}
+
+\maketitle
+
+\emph{Introduction.}---The noise a quantum key distribution (QKD) protocol can tolerate depends on what the honest parties may do with their measurement data. With one-way post-processing, BB84~\cite{BB84} tolerates a bit-error rate (QBER) of 11\%~\cite{ShorPreskill}, or 12.4\% with noisy preprocessing~\cite{KGR05}. Two-way communication does better. Gottesman and Lo reached 18.9\%~\cite{GL03}, and Chau showed that advantage distillation followed by one-way processing works for every QBER below 20\%~\cite{Chau02}. At 25\% Eve can prepare a separable state, so no protocol of any kind gives key~\cite{CLL04}. Below 25\% the state is entangled, and quantum operations before measurement still give key~\cite{DEJ96}. So for $20\%\le q<25\%$ the parties share distillable entanglement, yet no known classical protocol turns their outcomes into key. Following Ref.~\cite{SBE26}, we say that a source shows \emph{bound secrecy} when the state is entangled, so that key can be distilled with quantum operations, but the measured data give zero key under every classical protocol.
+
+Whether this window is real is the BB84 instance of the bound-secrecy question~\cite{GisinWolf00,BaeAcin07}: are there secret correlations that no classical protocol can distill? Bae and Ac\'in showed that advantage distillation followed by one-way processing fails above 20\% for BB84 and above 27.6\% for the six-state protocol, and they gave the qudit analogues~\cite{BaeAcin07}. Wider classes of protocols were ruled out analytically and numerically~\cite{KhatriLutkenhaus17,Tsurumaru26}. Recently Sun, Bhatti and Elkouss proved the six-state statement for \emph{all} classical protocols~\cite{SBE26}. Their proof uses an auxiliary variable $J$ that makes Alice's and Bob's bits conditionally independent, together with operators that let Eve estimate any function of $J$ from her quantum system.
+
+The construction of Ref.~\cite{SBE26} is tied to the depolarized qubit source. It does not apply to BB84, because the weight it gives the auxiliary variable must equal Eve's overlap, and for BB84 the two differ. Its natural qudit generalization, with $J$ either a symbol or a flag $\perp$, provably stops short of the advantage-distillation threshold, as we show below. In this Letter we add two ingredients:
+\begin{enumerate}
+\item a re-weighting of the auxiliary variable that decouples it from Eve's overlap;
+\item auxiliary variables that take values in \emph{subsets} of the alphabet.
+\end{enumerate}
+We also observe that the best converse of this type is a semidefinite program. This is how we found the constructions, and it is a general tool for certifying bound secrecy. With these ingredients the converse meets the advantage-distillation threshold for every Pauli-channel qubit source and for depolarized qudit sources in every dimension. The result is a complete picture (Fig.~\ref{fig:phase}): in these settings the repetition code of Maurer~\cite{Maurer93} achieves the best noise tolerance any classical protocol can.
+
+\begin{figure*}[t]
+\includegraphics[width=0.82\textwidth]{figs/phase.pdf}
+\caption{Exact noise thresholds under classical post-processing.
+(a) BB84 over all Pauli channels, as a function of the error rates $q_Z,q_X$. The dark region is where one-way key is known (Shor--Preskill rate), and the light blue region is where two-way classical key is possible. Its boundary (solid) is exact by Corollary~\ref{cor:bb84}. In the pink region the state is entangled (left of the dashed line $q_Z+q_X=1/2$) but no classical protocol gives key. The diagonal shows 11\%, 20\% and 25\% for symmetric noise.
+(b) Depolarized qudit sources: the exact classical threshold $(d-1)/(d+\varphi)$ (Theorem~\ref{thm:qudit}) and the entanglement threshold $(d-1)/(d+1)$, with the region of bound secrecy between them.}
+\label{fig:phase}
+\end{figure*}
+
+\emph{Converse principle.}---Let a source give Alice and Bob symbols $X,Y$ and Eve a pure state $\ket{e_{xy}}$ conditioned on $(X,Y)=(x,y)$. We work in the source model with $n$ independent copies, possibly carrying public labels such as basis choices. Alice and Bob may use private and public randomness and any interactive public discussion, and may abort. We use the correctness error $\epsilon_{\rm cor}$ and the trace-distance secrecy error $\epsilon_{\rm sec}$, both conditioned on acceptance, as in Ref.~\cite{SBE26}.
+
+\begin{lemma}[abstracted from Ref.~\cite{SBE26}]\label{lem:principle}
+Suppose a random variable $J$ jointly distributed with $Z=(X,Y)$ satisfies $X\perp\!\!\!\perp Y\,|\,J$. Write $W(j|z)=\Pr[J=j|Z=z]$, and suppose Eve has Hermitian operators $F_j$ such that, for every $z$:
+\begin{itemize}
+\item[(i)] $\bra{e_z}F_j\ket{e_z}=W(j|z)$, and $F_j\ket{e_z}=0$ when $W(j|z)=0$;
+\item[(ii)] $\|\sum_jf(j)F_j\ket{e_z}\|^2\le\sum_jW(j|z)|f(j)|^2$ for all $f$.
+\end{itemize}
+Then every protocol has $\epsilon_{\rm sec}+4\epsilon_{\rm cor}\ge1/2$, so the key rate is zero.
+\end{lemma}
+
+Ref.~\cite{SBE26} proves this for one specific choice of $J$ and $F_j$, but its argument uses only (i), (ii) and conditional independence. The Supplemental Material gives the full proof, including public labels. Let $U_z$ be the matrix with columns $F_j\ket{e_z}$ and let $D_z={\rm diag}_jW(j|z)$. Then (ii) reads
+\begin{equation}\label{eq:lmi}
+\begin{pmatrix}I&U_z\\U_z^\dagger&D_z\end{pmatrix}\ge0 .
+\end{equation}
+For a fixed list of candidate product components of the law of $(X,Y)$, Eq.~\eqref{eq:lmi} is jointly linear in the component weights and in the $F_j$. The best converse of this type is therefore a semidefinite program.
+
+\emph{Pauli-channel qubit sources.}---A Pauli channel acting on half of $\ket{\Phi^+}$ yields the Bell-diagonal state $\rho=\lambda_1\Phi^++\lambda_2\Phi^-+\lambda_3\Psi^++\lambda_4\Psi^-$, and Eve holds its purification. In the computational basis Eve's states are
+\begin{align}
+\ket{e_{bb}}&\propto\sqrt{\lambda_1}\ket1+(-1)^b\sqrt{\lambda_2}\ket2,\\
+\ket{e_{b,1-b}}&\propto\sqrt{\lambda_3}\ket3+(-1)^b\sqrt{\lambda_4}\ket4 .
+\end{align}
+The error rate is $\epsilon=\lambda_3+\lambda_4$, and in the equal-bit sector the overlap is $s=(\lambda_1-\lambda_2)/(\lambda_1+\lambda_2)$. Flipping Bob's bit maps $\epsilon\to1-\epsilon$ and exchanges $(\lambda_1,\lambda_2)$ with $(\lambda_3,\lambda_4)$. Without loss of generality we therefore take $\epsilon\le1/2$.
+
+\begin{theorem}\label{thm:qubit}
+For every Bell-diagonal source with $\epsilon\le1/2$, measured in the computational basis, the key rate under classical post-processing is zero if and only if
+\begin{equation}\label{eq:cond}
+(\lambda_1-\lambda_2)^2\le(\lambda_1+\lambda_2)(\lambda_3+\lambda_4).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Condition~\eqref{eq:cond} is the complement of the Bae--Ac\'in criterion $s^2>\epsilon/(1-\epsilon)$, under which advantage distillation succeeds~\cite{BaeAcin07}. That gives the ``only if'' direction.
+
+\textit{Degenerate case.} Suppose $\lambda_1\lambda_2=0$. Then $s^2=1$, and Eq.~\eqref{eq:cond} holds only if $\epsilon=1/2$. In that case $X$ and $Y$ are independent and uniform, and the claim is trivial.
+
+\textit{Generic case.} Let $\lambda_1\lambda_2>0$ and $\alpha=1-2\epsilon$. With probability $\alpha$ let $J$ be a uniform bit and set $X=Y=J$. Otherwise let $J=\perp$ and let $X,Y$ be independent and uniform. This reproduces the source and gives
+\begin{itemize}
+\item $W(b|bb)=w:=\alpha/(\lambda_1+\lambda_2)$,
+\item $W(\perp|bb)=1-w$,
+\item $W(\perp|b,1-b)=1$.
+\end{itemize}
+Let $\ket{v_b}=(\ket{e_{bb}}-s\ket{e_{1-b,1-b}})/(1-s^2)$ be the reciprocal basis, and set $F_b=w\ket{v_b}\bra{v_b}$ and $F_\perp=I-F_0-F_1$. Property (i) is immediate. For an unequal pair, (ii) holds with equality. For $z=(b,b)$, put $\Delta=f(b)-f(\perp)$. Then $\sum_jf(j)F_j\ket{e_{bb}}=f(\perp)\ket{e_{bb}}+w\Delta\ket{v_b}$ and $\|v_b\|^2=(1-s^2)^{-1}$. So the two sides of (ii) differ by $w|\Delta|^2[1-w/(1-s^2)]$, which is non-negative if and only if $w\le1-s^2$. This is Eq.~\eqref{eq:cond}.
+\end{proof}
+
+The weight $w=W(b|bb)$ is fixed by the error rate, while the overlap $s$ is fixed by the phase errors. Ref.~\cite{SBE26} uses $w=s$, which holds only on the depolarizing line. Decoupling the two is what makes the converse meet advantage distillation on all of the Bell-diagonal simplex.
+
+\emph{BB84 and the six-state protocol.}---Measurements in $X$ or $Y$ are local Clifford rotations of $Z$ that permute the Bell states. The equal-outcome pair is $\{\Phi^+,\Phi^-\}$ for $Z$, $\{\Phi^+,\Psi^+\}$ for $X$, and $\{\Phi^+,\Psi^-\}$ for $Y$ (with Bob flipping his $Y$ outcome). The basis choices are announced in both protocols, so we treat them as public labels, known to Eve. Lemma~\ref{lem:principle} then applies with label-dependent $J$ and $F_j$. Rounds with mismatched bases give independent uniform bits for every Bell-diagonal state, and are covered by $J=\perp$, $F_\perp=I$. A single attack $\lambda$ therefore kills all classical key exactly when Eq.~\eqref{eq:cond} holds in every basis that is used.
+
+\begin{corollary}[six-state]\label{cor:six}
+For every Pauli channel with $\lambda_1$ the largest weight, the six-state protocol yields classical key if and only if
+\begin{equation}
+(\lambda_1-\lambda_j)^2>(\lambda_1+\lambda_j)(1-\lambda_1-\lambda_j)\quad\text{for some }j\in\{2,3,4\}.
+\end{equation}
+\end{corollary}
+
+The six-state protocol estimates all four $\lambda_i$, so there is nothing left for Eve to choose. For depolarizing noise this gives the threshold $(5-\sqrt5)/10$. Chau showed this value is achievable~\cite{Chau02}, and Ref.~\cite{SBE26} proved the matching converse.
+
+In BB84 only $q_Z=\lambda_3+\lambda_4$ and $q_X=\lambda_2+\lambda_4$ are observed, and Eve may choose $\lambda_4$. In the region $2q_X+q_Z\le1$, $2q_Z+q_X\le1$, increasing $\lambda_4$ only increases $|\lambda_1-\lambda_2|$ and $|\lambda_1-\lambda_3|$. So $\lambda_4=0$ is optimal for Eve against both bases at once, and advantage distillation succeeds exactly when it succeeds against this attack~\cite{BaeAcin07,Murta20}.
+
+\begin{corollary}[BB84]\label{cor:bb84}
+For all error rates $q_Z,q_X\le1/2$, BB84 yields classical key if and only if
+\begin{align}
+&(1-q_Z-2q_X)^2>q_Z(1-q_Z)\nonumber\\
+\text{or}\quad&(1-q_X-2q_Z)^2>q_X(1-q_X).
+\end{align}
+For symmetric noise the threshold is exactly $q=1/5$. For $1/5\le q<1/4$ the state is entangled, but no classical protocol gives key.
+\end{corollary}
+Outside the region above, $q_Z+q_X>1/2$. Eve can then make the state separable, and the condition of Corollary~\ref{cor:bb84} also fails there, so the corollary holds for all error rates.
+
+\emph{Depolarized qudits.}---Let $\ket{\Phi_{mn}}=d^{-1/2}\sum_k\omega^{mk}\ket{k}\ket{k+n}$, and consider the isotropic state
+\begin{equation}
+\rho=F\Phi_{00}+\mu\sum_{(m,n)\neq(0,0)}\Phi_{mn},\qquad F+(d^2-1)\mu=1,
+\end{equation}
+measured in the computational basis. Then $\Pr[X=Y=x]=p_0/d$ with $p_0=F+(d-1)\mu$, the error rate is $\epsilon=1-p_0$, and $\Pr[X=x,Y=y]=\mu$ for $x\neq y$. Eve's equal-outcome states $\ket{e_x}$ are equiangular, with $\braket{e_x}{e_{x'}}=g:=(F-\mu)/p_0$. Her error-outcome states are orthonormal and orthogonal to them. With $e:=d\mu/p_0$, advantage distillation succeeds if and only if $g^2>e$~\cite{BaeAcin07}.
+
+\begin{theorem}\label{thm:qudit}
+In every dimension $d\ge2$, the depolarized qudit source has zero key under classical post-processing if and only if $\epsilon\ge\epsilon^*_d$, where
+\begin{equation}\label{eq:thr}
+\epsilon^*_d=\frac{d-1}{d+\varphi},\qquad\varphi=\frac{1+\sqrt5}{2}.
+\end{equation}
+\end{theorem}
+
+Equation~\eqref{eq:thr} is the condition $g^2=e$ written in terms of $\epsilon$. Equivalently, it is the Bae--Ac\'in threshold $(d-1)(2d+1-\sqrt5)/[2(d^2+d-1)]$~\cite{BaeAcin07}. The values are $27.6\%$, $43.3\%$ and $53.4\%$ for $d=2,3,4$. The state is entangled, and hence distillable, up to $\epsilon=(d-1)/(d+1)$~\cite{HorodeckiReduction}. So each dimension has a window of bound secrecy (Fig.~\ref{fig:phase}b).
+
+Theorem~\ref{thm:qudit} is a statement about the source, and it holds in every dimension. Its natural protocol is the one that uses all $d+1$ mutually unbiased bases~\cite{BechmannPasquinucciPeres,CerfBourennane}. Complete sets of such bases are known to exist when $d$ is a prime power, and their existence in other dimensions is open. Where they exist, the protocol's statistics match the isotropic source in every basis, and Eq.~\eqref{eq:thr} is its exact classical threshold. In other dimensions, the theorem applies to any protocol whose parameter estimation certifies depolarizing noise, for example the entanglement-based protocol with full tomography.
+
+\begin{proof}
+For $d=2$ this is Theorem~\ref{thm:qubit}. Let $d\ge3$. The ``only if'' direction is the Bae--Ac\'in criterion.
+
+\textit{Reduction to the threshold.} A depolarizing channel on Bob's qudit maps the isotropic family to itself and increases $\epsilon$. If Eve applies this channel and keeps its environment, Alice's and Bob's data equal data that Bob could produce from the less noisy source by local classical randomization, while Eve holds more. So zero key at $\epsilon^*_d$ implies zero key for all larger $\epsilon$ reachable in this way, namely all sources with $F\ge1/d^2$. The remaining sources have $F<1/d^2\le1/d$, so they are separable and have no key at all~\cite{CLL04}. At $\epsilon^*_d$ one finds $g=1/\varphi$ and $e=g^2$ in every dimension. Below we use $g^2+g=1$.
+
+\textit{Subset auxiliary variable.} Let $J$ be a subset $S$ of $\{0,\dots,d-1\}$, and given $J=S$ let $X,Y$ be independent and uniform on $S$. Then $X\perp\!\!\!\perp Y|J$. We use singletons, all subsets of one size $k$, and the full set, with
+\begin{equation}\label{eq:weights}
+k=\lfloor gd+2g^2\rfloor,\quad\alpha_k=\frac{g^4}{\binom{d-3}{k-2}},\quad\alpha_d=g^3-g^4\frac{k-2}{d-k}
+\end{equation}
+and $\alpha_1=1-\binom{d-1}{k-1}\alpha_k-\alpha_d$. A subset $S$ gets probability $\pi_S=\alpha_{|S|}|S|^2p_0/d$.
+
+\textit{Non-negativity.} For $d\ge3$ we have $2\le k\le d-1$. The bound $k\le gd+2g^2$ is equivalent to $(k-2)/(d-k)\le\varphi$, which gives $\alpha_d\ge0$. Using $\binom{d-1}{k-1}=\binom{d-3}{k-1}+2\binom{d-3}{k-2}+\binom{d-3}{k-3}$ one gets $\alpha_1=4g-2-g^4\frac{d-k-1}{k-1}$. Since $k-1\ge g(d-2)$ and $d-k-1\le g^2(d-2)$, this gives $\alpha_1\ge4g-2-g^5\approx0.38$.
+
+\textit{The mixture reproduces the source.} The diagonal entries are $\sum_{S\ni x}\pi_S/|S|^2=\frac{p_0}{d}\sum_k\binom{d-1}{k-1}\alpha_k=\frac{p_0}{d}$. The off-diagonal entries are $\frac{p_0}{d}\sum_k\binom{d-2}{k-2}\alpha_k=\frac{p_0}{d}(g^4+g^3)=\mu$. The conditional law is $W(S|xx)=\alpha_{|S|}$ for $S\ni x$, and $W(S|xy)=\alpha_{|S|}/e$ for $S\ni x,y$.
+
+\textit{Operators.} Let $\ket{v_a}$ satisfy $\braket{v_a}{e_b}=\delta_{ab}$ on the equal sector, and set
+\begin{align}
+F_S={}&\sum_{a,b\in S}\alpha_{|S|}\big[\delta_{ab}+\varphi(1-\delta_{ab})\big]\ket{v_a}\bra{v_b}\nonumber\\
+&+\sum_{x\neq y,\ x,y\in S}W(S|xy)\ket{e_{xy}}\bra{e_{xy}} .
+\end{align}
+Each $F_S$ is Hermitian, annihilates $\ket{e_z}$ for $z\notin S\times S$, and satisfies $\bra{e_z}F_S\ket{e_z}=W(S|z)$. So (i) holds.
+
+On an error outcome, $\sum_Sf(S)F_S\ket{e_{xy}}=\mathbb E[f(J)|xy]\,\ket{e_{xy}}$, and (ii) is Jensen's inequality.
+
+On an equal outcome $x$, $F_S\ket{e_x}=\sum_am^S_a\ket{v_a}$ with $m^S=\alpha_{|S|}(\delta_x+\varphi\mathbf 1_{S\setminus x})$. Since $\braket{v_a}{v_b}=(G^{-1})_{ab}$, with $G=(1-g)I+g\mathbf1\mathbf1^T$ the Gram matrix, Eq.~\eqref{eq:lmi} is equivalent to $A\le G$, where $A=\sum_{S\ni x}m^S(m^S)^T/\alpha_{|S|}$.
+
+We claim $A=G$. Both matrices are invariant under the permutations fixing $x$. On the $(d-2)$-dimensional block orthogonal to $\delta_x$ and $\mathbf1$, $G$ acts as $1-g$ and $A$ as $\varphi^2\sum_k\binom{d-3}{k-2}\alpha_k=\varphi^2g^4=1-g$. On the span of $\delta_x$ and $\mathbf 1_{[d]\setminus x}/\sqrt{d-1}$:
+\begin{itemize}
+\item $A_{11}=\sum_k\binom{d-1}{k-1}\alpha_k=1$;
+\item $A_{12}=\varphi\sqrt{d-1}\sum_k\binom{d-2}{k-2}\alpha_k=g\sqrt{d-1}$;
+\item $A_{22}=\varphi^2[g^2+(d-2)\sum_k\binom{d-3}{k-3}\alpha_k]=1+(d-2)g$.
+\end{itemize}
+These are the entries of $G$, which proves the claim, and Lemma~\ref{lem:principle} applies.
+\end{proof}
+
+At the threshold the construction is tight in a strong sense. On every equal outcome the map $f\mapsto\sum_Sf(S)F_S\ket{e_x}$ is a co-isometry onto the equal sector, so no slack is left. We checked the construction directly in the full Hilbert space for $d\le10$, and checked the identity $A=G$ by enumerating all subsets in 60-digit arithmetic for $d\le14$. We found it by solving the semidefinite program~\eqref{eq:lmi}.
+
+\emph{Why subsets are needed.}---Suppose $J$ is restricted to a symbol or $\perp$, the qudit version of Ref.~\cite{SBE26}. Then the decomposition is forced, with $W(x|xx)=1-e$, and property (i) forces $F_x=(1-e)\ket{v_x}\bra{v_x}$. Evaluating (ii) at $f=\delta_x$ gives the necessary condition
+\begin{equation}
+(1-e)(1+(d-2)g)\le(1-g)(1+(d-1)g),
+\end{equation}
+which is also sufficient. At the advantage-distillation threshold the left side exceeds the right side by $g(d-2)(2g-1)>0$ for every $d\ge3$ (Supplemental Material). For the qutrit, this converse stops at $F/\mu=(5+3\sqrt3)/2\approx5.10$, while advantage distillation works for all $F/\mu>(5+3\sqrt5)/2\approx5.85$. So for $d\ge3$ no converse of that form can decide the threshold. Going beyond symbol-or-$\perp$ variables is necessary, and subsets are enough.
+
+\emph{Qutrit phase noise.}---Now let $d=3$ and keep the bit errors depolarized, $\lambda_{mn}=\mu$ for $n\neq0$, but let the phase-error weights $\lambda_{00},\lambda_{10},\lambda_{20}$ be arbitrary. Alice's and Bob's data are as before, with $p_0=\lambda_{00}+\lambda_{10}+\lambda_{20}$ and $e=3\mu/p_0$. Eve's equal-outcome states now have $\braket{e_x}{e_{x+1}}=\gamma$ and $\braket{e_x}{e_{x+2}}=\bar\gamma$, where $\gamma=(\lambda_{00}+\omega\lambda_{10}+\omega^2\lambda_{20})/p_0$. Advantage distillation works when $|\gamma|^2>e$. The phase of $\gamma^3$ is the Bargmann invariant of Eve's three states. It does not affect the key-basis statistics, and advantage distillation does not depend on it. It decides whether the auxiliary-variable method reaches the threshold.
+
+\begin{theorem}\label{thm:phase}
+If $\lambda_{00}\ge\lambda_{10}=\lambda_{20}$, the qutrit source has zero key under classical post-processing if and only if $(\lambda_{00}-\lambda_{10})^2\le3\mu(\lambda_{00}+2\lambda_{10})$.
+\end{theorem}
+
+Up to a cyclic relabelling of $m$, which is a local phase change, the hypothesis says that the two smaller phase-error weights are equal, or equivalently $\gamma^3\ge0$. The isotropic qutrit is the case $\lambda_{10}=\mu$. The proof uses the subsets of Theorem~\ref{thm:qudit} with $W(S|xx)=1-2e+\gamma^3,\ e-\gamma^3,\ \gamma^3$ for $|S|=1,2,3$, and $F_S$ built from the matrix $\delta_{ab}+(1-\delta_{ab})G_{ab}/e$ as before. Again $A=G$ exactly. The reduction from the threshold to the whole region uses a convexity property: if $\rho=\sum_kp_k\rho_k$ and every $\rho_k$ satisfies Lemma~\ref{lem:principle}, then so does $\rho$, with Eve holding the label $k$. The zero-key region of Theorem~\ref{thm:phase} is convex, and its extreme points are threshold sources or separable states (Supplemental Material).
+
+For unequal smaller weights the method provably cannot reach the advantage-distillation threshold. Any auxiliary variable satisfying Lemma~\ref{lem:principle} obeys the pairwise bound $|\braket{e_{xx}}{e_{yy}}|^2\le[P(x,y)+P(y,x)]/[2\sqrt{P(x,x)P(y,y)}]$, which for depolarized bit errors reads $|\gamma|^2\le e$, so the method never certifies a source on which advantage distillation works. At the threshold this bound is tight for every pair. Equality forces every component of $J$ to be uniform on a set $S\times S$, fixes $\bra{e_y}F_S\ket{e_x}=W(S|xx)\,G_{yx}/e$, and then (ii) holds only if the weight of the full set equals $\gamma^3$. So if $\gamma^3$ is not real and positive, no auxiliary variable reaches the threshold (Supplemental Material). The resulting gap is substantial. For $\lambda_{10}:\lambda_{20}=1:9$ the semidefinite program over uniform rectangular components certifies zero key, numerically, only up to $\lambda_{00}/\mu\approx4.45$, while advantage distillation works beyond $5.55$.
+
+\emph{A sharp open problem.}---The qudit protocols that use only two mutually unbiased bases~\cite{CerfBourennane} behave differently. Eve's best attack against advantage distillation makes all her error-outcome states in a sector $\{(x,x+n)\}$ identical. Property (i) then forces $W(j|x,x+n)$ to be independent of $x$ for every $j$. For product components this leaves only singletons and the full alphabet (Supplemental Material). Against this attack, for $d=3$, the auxiliary-variable method therefore certifies zero key only from an error rate of $29.3\%$, while advantage distillation works up to $27.4\%$~\cite{BaeAcin07}. The gap persists for larger $d$. Nearby attacks with distinct error states do not help in our numerical scans. Closing the gap therefore needs either a converse beyond the auxiliary-variable method, or a classical protocol that beats advantage distillation for qudit BB84. The same alternative arises for qutrit noise with unequal phase-error weights, where the obstruction is the Bargmann phase above. In both cases Eve's states carry structure that the key-basis data cannot see, and in both cases the auxiliary-variable method provably cannot reach the threshold against the relevant attack.
+
+\emph{Discussion.}---For every Pauli-channel qubit source, for depolarized qudits in every dimension, and for qutrit noise with depolarized bit errors and symmetric phase errors, the noise threshold of classical post-processing is now known exactly. It is attained by the simplest two-way protocol. More elaborate classical protocols can increase the key rate, but never the tolerable noise. In practice, no improvement in classical error correction or privacy amplification can extend BB84 beyond 20\% noise. Beyond the threshold, extracting the secrecy that the entanglement still carries requires quantum operations before measurement, such as entanglement distillation~\cite{DEJ96}. For BB84 a minimal quantum step already suffices: one round of the two-copy recurrence of Ref.~\cite{DEJ96}, followed by $Z$/$X$ measurements and advantage distillation, gives key for every $q<1/4$ against every attack consistent with the data. In this case the advantage-distillation margin after the round is proportional to $(1-2q-2\lambda_4+8q\lambda_4-4\lambda_4^2)\,[(1-4q)(1-2q+2\lambda_4)+4\lambda_4^2]>0$ (see also Ref.~\cite{SGBE25}). So the whole bound-secrecy window opens with a memory that stores a single qubit, while no classical protocol can enter it. This gives a protocol-level separation between classical and quantum post-processing in the most widely used QKD schemes. It complements the recent proof that bound information exists for bipartite classical distributions~\cite{PGR26}.
+
+\begin{acknowledgments}
+We thank the authors of Ref.~\cite{SBE26} for making their argument publicly available.
+\end{acknowledgments}
+
+\begin{thebibliography}{99}
+\bibitem{BB84} C. H. Bennett and G. Brassard, in \emph{Proc. IEEE Int. Conf. on Computers, Systems and Signal Processing} (1984), p. 175.
+\bibitem{ShorPreskill} P. W. Shor and J. Preskill, Phys. Rev. Lett. \textbf{85}, 441 (2000).
+\bibitem{KGR05} B. Kraus, N. Gisin, and R. Renner, Phys. Rev. Lett. \textbf{95}, 080501 (2005).
+\bibitem{GL03} D. Gottesman and H.-K. Lo, IEEE Trans. Inf. Theory \textbf{49}, 457 (2003).
+\bibitem{Chau02} H. F. Chau, Phys. Rev. A \textbf{66}, 060302(R) (2002).
+\bibitem{CLL04} M. Curty, M. Lewenstein, and N. L\"utkenhaus, Phys. Rev. Lett. \textbf{92}, 217903 (2004).
+\bibitem{DEJ96} D. Deutsch, A. Ekert, R. Jozsa, C. Macchiavello, S. Popescu, and A. Sanpera, Phys. Rev. Lett. \textbf{77}, 2818 (1996).
+\bibitem{GisinWolf00} N. Gisin and S. Wolf, in \emph{Advances in Cryptology -- CRYPTO 2000}, LNCS \textbf{1880}, 482 (2000).
+\bibitem{BaeAcin07} J. Bae and A. Ac\'in, Phys. Rev. A \textbf{75}, 012334 (2007).
+\bibitem{KhatriLutkenhaus17} S. Khatri and N. L\"utkenhaus, Phys. Rev. A \textbf{95}, 042320 (2017).
+\bibitem{Tsurumaru26} T. Tsurumaru, arXiv:2610.21469 (2026).
+\bibitem{SBE26} S. Sun, D. Bhatti, and D. Elkouss, arXiv:2611.37185 (2026).
+\bibitem{Maurer93} U. M. Maurer, IEEE Trans. Inf. Theory \textbf{39}, 733 (1993).
+\bibitem{Murta20} G. Murta, F. Rozp\k{e}dek, J. Ribeiro, D. Elkouss, and S. Wehner, Phys. Rev. A \textbf{101}, 062321 (2020).
+\bibitem{BechmannPasquinucciPeres} H. Bechmann-Pasquinucci and A. Peres, Phys. Rev. Lett. \textbf{85}, 3313 (2000).
+\bibitem{CerfBourennane} N. J. Cerf, M. Bourennane, A. Karlsson, and N. Gisin, Phys. Rev. Lett. \textbf{88}, 127902 (2002).
+\bibitem{HorodeckiReduction} M. Horodecki and P. Horodecki, Phys. Rev. A \textbf{59}, 4206 (1999).
+\bibitem{SGBE25} S. Sun, K. Goodenough, D. Bhatti, and D. Elkouss, Phys. Rev. A \textbf{112}, 052602 (2025).
+\bibitem{PGR26} J. Pauwels, N. Gisin, and R. Renner, arXiv:2607.25838 (2026).
+\end{thebibliography}
+
+\end{document}
