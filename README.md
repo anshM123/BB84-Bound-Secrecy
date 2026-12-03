@@ -2,7 +2,7 @@
 
 Ansh Mishra and Aryan Senthilkumar
 
-This repository has the manuscript (`paper/`) and the scripts we used to find and check the constructions (`code/`). A compiled PDF of the Letter with its Supplemental Material is in `paper/bb84_bound_secrecy.pdf`.
+This repository has the manuscript (`paper/`) and the scripts we used to find and check the constructions (`code/`). Compiled PDFs are in `paper/main.pdf` (Letter) and `paper/supp.pdf` (Supplemental Material).
 
 ## The question
 
